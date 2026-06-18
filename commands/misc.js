@@ -36,7 +36,8 @@ async function getQuotedOrOwnImageUrl(sock, message) {
     try {
         const url = await sock.profilePictureUrl(targetJid, 'image');
         return url;
-    } catch {
+    } catch (err) {
+        console.warn('Could not fetch profile picture, using default:', err.message);
         return 'https://i.imgur.com/2wzGhpF.png';
     }
 }

@@ -26,7 +26,8 @@ async function characterCommand(sock, chatId, message) {
         let profilePic;
         try {
             profilePic = await sock.profilePictureUrl(userToAnalyze, 'image');
-        } catch {
+        } catch (err) {
+            console.warn('Could not fetch profile picture, using default:', err.message);
             profilePic = 'https://i.imgur.com/2wzGhpF.jpeg'; // Default image if no profile pic
         }
 

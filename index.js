@@ -269,7 +269,9 @@ async function startXeonBotInc() {
             if (statusCode === DisconnectReason.loggedOut || statusCode === 401) {
                 try {
                     rmSync('./session', { recursive: true, force: true })
-                } catch { }
+                } catch (err) {
+                    console.warn('Failed to remove session directory:', err.message)
+                }
                 console.log(chalk.red('Session logged out. Please re-authenticate.'))
                 startXeonBotInc()
             } else {
@@ -281,21 +283,37 @@ async function startXeonBotInc() {
     XeonBotInc.ev.on('creds.update', saveCreds)
 
     XeonBotInc.ev.on('group-participants.update', async (update) => {
-        await handleGroupParticipantUpdate(XeonBotInc, update);
+        try {
+            await handleGroupParticipantUpdate(XeonBotInc, update);
+        } catch (err) {
+            console.error('Error in group-participants.update handler:', err);
+        }
     });
 
     XeonBotInc.ev.on('messages.upsert', async (m) => {
-        if (m.messages[0].key && m.messages[0].key.remoteJid === 'status@broadcast') {
-            await handleStatus(XeonBotInc, m);
+        try {
+            if (m.messages[0]?.key && m.messages[0].key.remoteJid === 'status@broadcast') {
+                await handleStatus(XeonBotInc, m);
+            }
+        } catch (err) {
+            console.error('Error in status messages.upsert handler:', err);
         }
     });
 
     XeonBotInc.ev.on('status.update', async (status) => {
-        await handleStatus(XeonBotInc, status);
+        try {
+            await handleStatus(XeonBotInc, status);
+        } catch (err) {
+            console.error('Error in status.update handler:', err);
+        }
     });
 
     XeonBotInc.ev.on('messages.reaction', async (status) => {
-        await handleStatus(XeonBotInc, status);
+        try {
+            await handleStatus(XeonBotInc, status);
+        } catch (err) {
+            console.error('Error in messages.reaction handler:', err);
+        }
     });
 
     return XeonBotInc

@@ -165,6 +165,7 @@ async function reactToStatus(sock, statusKey) {
         // Removed success log - only keep errors
     } catch (error) {
         console.error('❌ Error reacting to status:', error.message);
+        throw error;
     }
 }
 

@@ -58,7 +58,8 @@ function loadAntideleteConfig() {
     try {
         if (!fs.existsSync(CONFIG_PATH)) return { enabled: false };
         return JSON.parse(fs.readFileSync(CONFIG_PATH));
-    } catch {
+    } catch (err) {
+        console.warn('Failed to load antidelete config:', err.message);
         return { enabled: false };
     }
 }

@@ -7,7 +7,8 @@ async function groupInfoCommand(sock, chatId, msg) {
         let pp;
         try {
             pp = await sock.profilePictureUrl(chatId, 'image');
-        } catch {
+        } catch (err) {
+            console.warn('Could not fetch group profile picture, using default:', err.message);
             pp = 'https://i.imgur.com/2wzGhpF.jpeg'; // Default image
         }
 

@@ -195,7 +195,9 @@ async function videoCommand(sock, chatId, message) {
                     await sock.sendMessage(chatId, { text: 'Video is too large to send on WhatsApp.' }, { quoted: message });
                     return;
                 }
-            } catch {}
+            } catch (checkErr) {
+                console.error('[VIDEO] file check error:', checkErr?.message || checkErr);
+            }
             // Try sending the original file
             try {
                 await sock.sendMessage(chatId, {

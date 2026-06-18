@@ -152,7 +152,9 @@ async function updateViaZip(sock, chatId, message, zipOverride) {
         const currentSettings = require('../settings');
         preservedOwner = currentSettings && currentSettings.ownerNumber ? String(currentSettings.ownerNumber) : null;
         preservedBotOwner = currentSettings && currentSettings.botOwner ? String(currentSettings.botOwner) : null;
-    } catch {}
+    } catch (err) {
+        console.warn('Could not read current settings for preservation:', err.message);
+    }
     copyRecursive(srcRoot, process.cwd(), ignore, '', copied);
     if (preservedOwner) {
         try {
@@ -165,23 +167,33 @@ async function updateViaZip(sock, chatId, message, zipOverride) {
                 }
                 fs.writeFileSync(settingsPath, text);
             }
-        } catch {}
+        } catch (err) {
+            console.warn('Failed to restore owner settings after update:', err.message);
+        }
     }
     // Cleanup extracted directory
-    try { fs.rmSync(extractTo, { recursive: true, force: true }); } catch {}
-    try { fs.rmSync(zipPath, { force: true }); } catch {}
+    try { fs.rmSync(extractTo, { recursive: true, force: true }); } catch (err) {
+        console.warn('Failed to clean up extracted directory:', err.message);
+    }
+    try { fs.rmSync(zipPath, { force: true }); } catch (err) {
+        console.warn('Failed to clean up zip file:', err.message);
+    }
     return { copiedFiles: copied };
 }
 
 async function restartProcess(sock, chatId, message) {
     try {
         await sock.sendMessage(chatId, { text: '✅ Update complete! Restarting…' }, { quoted: message });
-    } catch {}
+    } catch (err) {
+        console.warn('Failed to send restart notification:', err.message);
+    }
     try {
         // Preferred: PM2
         await run('pm2 restart all');
         return;
-    } catch {}
+    } catch (err) {
+        console.warn('PM2 restart not available, falling back to process exit:', err.message);
+    }
     // Panels usually auto-restart when the process exits.
     // Exit after a short delay to allow the above message to flush.
     setTimeout(() => {
@@ -212,8 +224,9 @@ async function updateCommand(sock, chatId, message, senderIsSudo, zipOverride) {
         try {
             const v = require('../settings').version || '';
             await sock.sendMessage(chatId, { text: `✅ Update done. Restarting…` }, { quoted: message });
-        } catch {
-            await sock.sendMessage(chatId, { text: '✅ Restared Successfully\n Type .ping to check latest version.' }, { quoted: message });
+        } catch (err) {
+            console.warn('Could not read version after update:', err.message);
+            await sock.sendMessage(chatId, { text: '✅ Restarted Successfully\n Type .ping to check latest version.' }, { quoted: message });
         }
         await restartProcess(sock, chatId, message);
     } catch (err) {
