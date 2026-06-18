@@ -25,7 +25,8 @@ function saveUserGroupData(data) {
     try {
         fs.writeFileSync(USER_GROUP_DATA, JSON.stringify(data, null, 2));
     } catch (error) {
-        console.error('❌ Error saving user group data:', error.message);
+        console.error('❌ Error saving user group data:', error);
+        throw error;
     }
 }
 

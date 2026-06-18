@@ -538,8 +538,9 @@ async function songCommand(sock, chatId, message) {
         try {
             const stats = fs.statSync(tempFile);
             fileSize = stats.size;
-            // Minimal logs
-        } catch {}
+        } catch (err) {
+            console.error('Error checking song file size:', err.message);
+        }
         if (!fileSize || fileSize < 10240) { // <10KB indicates failure
             return await sock.sendMessage(chatId, { text: "Song file seems invalid (too small). Please try again." });
         }

@@ -1025,13 +1025,17 @@ async function handleMessages(sock, messageUpdate, printLog) {
             await addCommandReaction(sock, message);
         }
     } catch (error) {
-        console.error('❌ Error in message handler:', error.message);
+        console.error('❌ Error in message handler:', error);
         // Only try to send error message if we have a valid chatId
         if (chatId) {
-            await sock.sendMessage(chatId, {
-                text: '❌ Failed to process command!',
-                ...channelInfo
-            });
+            try {
+                await sock.sendMessage(chatId, {
+                    text: `❌ Failed to process command: ${error.message || 'Unknown error'}`,
+                    ...channelInfo
+                });
+            } catch (notifyErr) {
+                console.error('Failed to send command error notification:', notifyErr.message);
+            }
         }
     }
 }
@@ -1112,6 +1116,15 @@ async function handleGroupParticipantUpdate(sock, update) {
         }
     } catch (error) {
         console.error('Error in handleGroupParticipantUpdate:', error);
+        try {
+            if (id) {
+                await sock.sendMessage(id, {
+                    text: '⚠️ An error occurred while processing a group event.',
+                });
+            }
+        } catch (notifyErr) {
+            console.error('Failed to send group event error notification:', notifyErr.message);
+        }
     }
 }
 

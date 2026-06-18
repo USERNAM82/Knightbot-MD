@@ -104,7 +104,8 @@ async function animeCommand(sock, chatId, message, args) {
                 const res = await axios.get(ANIMU_BASE);
                 const apiTypes = res.data && res.data.types ? res.data.types.map(s => s.replace('/animu/', '')).join(', ') : supported.join(', ');
                 await sock.sendMessage(chatId, { text: `Usage: .animu <type>\nTypes: ${apiTypes}` }, { quoted: message });
-            } catch {
+            } catch (err) {
+                console.warn('Could not fetch animu types from API, using defaults:', err.message);
                 await sock.sendMessage(chatId, { text: `Usage: .animu <type>\nTypes: ${supported.join(', ')}` }, { quoted: message });
             }
             return;

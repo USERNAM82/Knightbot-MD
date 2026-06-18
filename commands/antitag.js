@@ -126,6 +126,13 @@ async function handleTagDetection(sock, chatId, message, senderId) {
         }
     } catch (error) {
         console.error('Error in tag detection:', error);
+        try {
+            await sock.sendMessage(chatId, {
+                text: '⚠️ Antitag detected mass tagging but failed to take action. Please check bot permissions.',
+            });
+        } catch (notifyErr) {
+            console.error('Failed to send antitag error notification:', notifyErr.message);
+        }
     }
 }
 

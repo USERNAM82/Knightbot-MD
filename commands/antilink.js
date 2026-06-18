@@ -121,6 +121,9 @@ async function handleLinkDetection(sock, chatId, message, userMessage, senderId)
             console.log(`Message with ID ${quotedMessageId} deleted successfully.`);
         } catch (error) {
             console.error('Failed to delete message:', error);
+            await sock.sendMessage(chatId, {
+                text: '⚠️ Failed to delete the link message. Please check bot admin permissions.',
+            }).catch(e => console.error('Failed to send delete error notification:', e.message));
         }
 
         const mentionedJidList = [senderId];
