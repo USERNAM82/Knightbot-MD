@@ -23,7 +23,7 @@ async function simageCommand(sock, quotedMessage, chatId) {
 
         // Convert webp to png using ffmpeg
         await new Promise((resolve, reject) => {
-            exec(`${ffmpeg} -i ${tempSticker} ${tempOutput}`, (error) => {
+            exec(`${ffmpeg} -i "${tempSticker}" "${tempOutput}"`, (error) => {
                 if (error) reject(error);
                 else resolve();
             });
