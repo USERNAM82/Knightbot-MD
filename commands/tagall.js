@@ -1,17 +1,12 @@
-const isAdmin = require('../lib/isAdmin');  // Move isAdmin to helpers
+const { requireAdmin, formatMention } = require('../lib/commandUtils');
 
 async function tagAllCommand(sock, chatId, senderId) {
     try {
-        const { isSenderAdmin, isBotAdmin } = await isAdmin(sock, chatId, senderId);
-        
-        if (!isSenderAdmin && !isBotAdmin) {
-            await sock.sendMessage(chatId, {
-                text: 'Only admins can use the .tagall command.'
-            });
-            return;
-        }
+        const allowed = await requireAdmin(sock, chatId, senderId, {
+            commandName: '.tagall command',
+        });
+        if (!allowed) return;
 
-        // Get group metadata
         const groupMetadata = await sock.groupMetadata(chatId);
         const participants = groupMetadata.participants;
 
@@ -20,13 +15,11 @@ async function tagAllCommand(sock, chatId, senderId) {
             return;
         }
 
-        // Create message with each member on a new line
-        let message = '🔊 *Group Members:*\n\n';
+        let message = '\u{1F50A} *Group Members:*\n\n';
         participants.forEach(participant => {
-            message += `@${participant.id.split('@')[0]}\n`; // Add \n for new line
+            message += `${formatMention(participant.id)}\n`;
         });
 
-        // Send message with mentions
         await sock.sendMessage(chatId, {
             text: message,
             mentions: participants.map(p => p.id)
@@ -38,4 +31,4 @@ async function tagAllCommand(sock, chatId, senderId) {
     }
 }
 
-module.exports = tagAllCommand;  // Export directly
+module.exports = tagAllCommand;

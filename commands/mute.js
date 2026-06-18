@@ -1,26 +1,18 @@
-const isAdmin = require('../lib/isAdmin');
+const { requireAdmin } = require('../lib/commandUtils');
 
 async function muteCommand(sock, chatId, senderId, durationInMinutes) {
-    console.log(`Attempting to mute the group for ${durationInMinutes} minutes.`); // Log for debugging
-
-    const { isSenderAdmin, isBotAdmin } = await isAdmin(sock, chatId, senderId);
-    if (!isBotAdmin) {
-        await sock.sendMessage(chatId, { text: 'Please make the bot an admin first.' });
-        return;
-    }
-
-    if (!isSenderAdmin) {
-        await sock.sendMessage(chatId, { text: 'Only group admins can use the mute command.' });
-        return;
-    }
+    const allowed = await requireAdmin(sock, chatId, senderId, {
+        commandName: 'mute command',
+    });
+    if (!allowed) return;
 
     const durationInMilliseconds = durationInMinutes * 60 * 1000;
     try {
-        await sock.groupSettingUpdate(chatId, 'announcement'); // Mute the group
+        await sock.groupSettingUpdate(chatId, 'announcement');
         await sock.sendMessage(chatId, { text: `The group has been muted for ${durationInMinutes} minutes.` });
 
         setTimeout(async () => {
-            await sock.groupSettingUpdate(chatId, 'not_announcement'); // Unmute after the duration
+            await sock.groupSettingUpdate(chatId, 'not_announcement');
             await sock.sendMessage(chatId, { text: 'The group has been unmuted.' });
         }, durationInMilliseconds);
     } catch (error) {
