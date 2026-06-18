@@ -1,34 +1,25 @@
+const { getProfilePic, formatMention } = require('../lib/commandUtils');
+
 async function staffCommand(sock, chatId, msg) {
     try {
-        // Get group metadata
         const groupMetadata = await sock.groupMetadata(chatId);
-        
-        // Get group profile picture
-        let pp;
-        try {
-            pp = await sock.profilePictureUrl(chatId, 'image');
-        } catch {
-            pp = 'https://i.imgur.com/2wzGhpF.jpeg'; // Default image
-        }
 
-        // Get admins from participants
+        const pp = await getProfilePic(sock, chatId);
+
         const participants = groupMetadata.participants;
         const groupAdmins = participants.filter(p => p.admin);
-        const listAdmin = groupAdmins.map((v, i) => `${i + 1}. @${v.id.split('@')[0]}`).join('\n▢ ');
-        
-        // Get group owner
+        const listAdmin = groupAdmins.map((v, i) => `${i + 1}. ${formatMention(v.id)}`).join('\n\u25A2 ');
+
         const owner = groupMetadata.owner || groupAdmins.find(p => p.admin === 'superadmin')?.id || chatId.split('-')[0] + '@s.whatsapp.net';
 
-        // Create staff text
         const text = `
-≡ *GROUP ADMINS* _${groupMetadata.subject}_
+\u2261 *GROUP ADMINS* _${groupMetadata.subject}_
 
-┌─⊷ *ADMINS*
-▢ ${listAdmin}
-└───────────
+\u250C\u2500\u22B7 *ADMINS*
+\u25A2 ${listAdmin}
+\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
 `.trim();
 
-        // Send the message with image and mentions
         await sock.sendMessage(chatId, {
             image: { url: pp },
             caption: text,
@@ -41,4 +32,4 @@ async function staffCommand(sock, chatId, msg) {
     }
 }
 
-module.exports = staffCommand; 
+module.exports = staffCommand;
